@@ -1,65 +1,92 @@
-import Image from "next/image";
+import { prisma } from "@/lib/prisma";
+import { parseProject, parseExperience, parseProfile } from "@/lib/db-helpers";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import CustomCursor from "@/components/layout/CustomCursor";
+import Hero from "@/components/sections/Hero";
+import About from "@/components/sections/About";
+import Skills from "@/components/sections/Skills";
+import Experience from "@/components/sections/Experience";
+import Achievements from "@/components/sections/Achievements";
+import Projects from "@/components/sections/Projects";
+import Contact from "@/components/sections/Contact";
+import type { Profile } from "@/types";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+async function getPortfolioData() {
+  const [rawProfile, rawProjects, skills, rawExperience, achievements] =
+    await Promise.all([
+      prisma.profile.findFirst(),
+      prisma.project.findMany({
+        where: { status: "published" },
+        orderBy: { order: "asc" },
+      }),
+      prisma.skill.findMany({
+        orderBy: [{ category: "asc" }, { order: "asc" }],
+      }),
+      prisma.experience.findMany({ orderBy: { order: "asc" } }),
+      prisma.achievement.findMany({ orderBy: { order: "asc" } }),
+    ]);
+
+  const fallbackProfile: Profile = {
+    id: "fallback",
+    heroTitle: "Transforming Ideas Into Exceptional Digital Products",
+    heroSubtitle: "Full Stack Developer",
+    aboutBio:
+      "I turn complex ideas into clean, production-ready web applications. With 4+ years of full-stack experience across Laravel, React, Next.js, and MySQL, I've shipped SaaS platforms, enterprise payroll systems, global recruitment platforms, and AI-powered products — delivering real business value at every step. I don't just write code. I architect systems that scale, perform, and last.",
+    profilePhoto: null,
+    stats: { experience: "4+", projects: "30+", clients: "15+", technologies: "15+" },
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/in/muhammad-saif-ur-rehman-983775341",
+      email: "muhammad149892@gmail.com",
+      phone: "+92 317 8814594",
+      location: "Sargodha, Punjab, Pakistan",
+    },
+  };
+
+  const profile: Profile = rawProfile
+    ? parseProfile(rawProfile as Parameters<typeof parseProfile>[0])
+    : fallbackProfile;
+
+  const projects = rawProjects.map((p) => parseProject(p as Parameters<typeof parseProject>[0]));
+  const experience = rawExperience.map((e) => parseExperience(e as Parameters<typeof parseExperience>[0]));
+
+  return { profile, projects, skills, experience, achievements };
+}
+
+export default async function Home() {
+  const { profile, projects, skills, experience, achievements } =
+    await getPortfolioData();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <CustomCursor />
+      <Navbar />
+      <main>
+        {/* 1. Hero */}
+        <Hero profile={profile} />
+
+        {/* 2. About */}
+        <About profile={profile} />
+
+        {/* 3. Skills & Experience */}
+        <Skills skills={skills} />
+
+        {/* 4. Work History / Career */}
+        <Experience experience={experience} />
+
+        {/* 5. Services (Achievements section repurposed) */}
+        <Achievements achievements={achievements} />
+
+        {/* 6. Projects / Portfolio */}
+        <Projects projects={projects} />
+
+        {/* 7. Contact */}
+        <Contact profile={profile} />
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }
