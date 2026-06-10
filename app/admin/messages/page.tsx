@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Trash2, MailOpen, Mail, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, MailOpen, Mail, ChevronDown, ChevronUp, Inbox, MailCheck, ExternalLink } from "lucide-react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import type { Message } from "@/types";
 
@@ -41,103 +41,172 @@ export default function AdminMessages() {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center h-64"><LoadingSpinner size="lg" /></div>;
+  if (loading) return <div style={{ padding: "60px", textAlign: "center", color: "#44445a" }}><LoadingSpinner size="lg" /></div>;
 
   const unread = messages.filter((m) => !m.read).length;
+  const total = messages.length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <h2 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Messages</h2>
-        {unread > 0 && (
-          <span className="text-xs px-2.5 py-1 rounded-full text-white font-bold" style={{ backgroundColor: "var(--accent)" }}>
-            {unread} unread
-          </span>
-        )}
+    <div>
+      {/* Header */}
+      <div className="adm-page-header">
+        <div>
+          <h1 className="adm-page-title">Messages</h1>
+          <p className="adm-page-sub">{total} total · {unread} unread</p>
+        </div>
       </div>
 
-      <div className="space-y-3">
-        {messages.length === 0 ? (
-          <div className="text-center py-16" style={{ color: "var(--text-muted)" }}>No messages yet</div>
-        ) : (
-          messages.map((msg) => (
+      {/* Stats row */}
+      <div className="adm-stats" style={{ marginBottom: "24px" }}>
+        <div className="adm-stat">
+          <div className="adm-stat-icon" style={{ background: "rgba(8,214,101,0.08)", border: "1px solid rgba(8,214,101,0.12)" }}>
+            <Inbox size={20} color="#08d665" />
+          </div>
+          <div>
+            <div className="adm-stat-label">Total Messages</div>
+            <div className="adm-stat-value">{total}</div>
+          </div>
+        </div>
+        <div className="adm-stat">
+          <div className="adm-stat-icon" style={{ background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.12)" }}>
+            <Mail size={20} color="#60a5fa" />
+          </div>
+          <div>
+            <div className="adm-stat-label">Unread</div>
+            <div className="adm-stat-value">{unread}</div>
+          </div>
+        </div>
+        <div className="adm-stat">
+          <div className="adm-stat-icon" style={{ background: "rgba(168,85,247,0.08)", border: "1px solid rgba(168,85,247,0.12)" }}>
+            <MailCheck size={20} color="#c084fc" />
+          </div>
+          <div>
+            <div className="adm-stat-label">Read</div>
+            <div className="adm-stat-value">{total - unread}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages list */}
+      {messages.length === 0 ? (
+        <div className="adm-card" style={{ padding: "60px", textAlign: "center", color: "#44445a" }}>
+          <Inbox size={36} style={{ margin: "0 auto 12px", opacity: 0.3 }} />
+          <p style={{ fontSize: "14px" }}>No messages yet</p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {messages.map((msg) => (
             <div
               key={msg.id}
-              className="rounded-2xl overflow-hidden"
+              className="adm-card"
               style={{
-                backgroundColor: "var(--bg-card)",
-                border: `1px solid ${msg.read ? "var(--border)" : "rgba(31,95,170,0.4)"}`,
+                borderColor: !msg.read ? "rgba(59,130,246,0.3)" : undefined,
+                overflow: "hidden",
               }}
             >
-              {/* Header row */}
+              {/* Row */}
               <div
-                className="flex items-center gap-4 px-6 py-4 cursor-pointer"
+                style={{
+                  display: "flex", alignItems: "center", gap: "16px",
+                  padding: "18px 22px", cursor: "pointer",
+                  borderBottom: expanded === msg.id ? "1px solid rgba(255,255,255,0.06)" : "none",
+                }}
                 onClick={() => handleExpand(msg)}
               >
-                <div className="flex-shrink-0">
+                {/* Icon */}
+                <div style={{
+                  width: "38px", height: "38px", borderRadius: "9px", flexShrink: 0,
+                  background: msg.read ? "rgba(255,255,255,0.04)" : "rgba(59,130,246,0.1)",
+                  border: `1px solid ${msg.read ? "rgba(255,255,255,0.08)" : "rgba(59,130,246,0.2)"}`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
                   {msg.read
-                    ? <MailOpen size={18} style={{ color: "var(--text-muted)" }} />
-                    : <Mail size={18} style={{ color: "var(--accent)" }} />
+                    ? <MailOpen size={16} color="#44445a" />
+                    : <Mail size={16} color="#60a5fa" />
                   }
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <span className={`font-semibold text-sm ${!msg.read ? "text-white" : ""}`} style={{ color: msg.read ? "var(--text-secondary)" : undefined }}>
+
+                {/* Info */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "3px" }}>
+                    <span style={{ fontSize: "14px", fontWeight: msg.read ? 500 : 700, color: msg.read ? "#8888a0" : "#e8e8f4" }}>
                       {msg.name}
                     </span>
-                    <span className="text-xs" style={{ color: "var(--text-muted)" }}>{msg.email}</span>
-                    {!msg.read && (
-                      <span className="text-xs px-2 py-0.5 rounded-full font-bold text-white" style={{ backgroundColor: "var(--accent)" }}>New</span>
-                    )}
+                    <span style={{ fontSize: "12px", color: "#44445a" }}>{msg.email}</span>
+                    {!msg.read && <span className="adm-badge adm-badge-blue" style={{ fontSize: "10px" }}>New</span>}
                   </div>
-                  <p className="text-sm mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>{msg.subject}</p>
+                  <p style={{ fontSize: "12.5px", color: "#55556a", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {msg.subject}
+                  </p>
                 </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    {new Date(msg.createdAt).toLocaleDateString()}
+
+                {/* Right side */}
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                  <span style={{ fontSize: "11.5px", color: "#44445a", marginRight: "4px" }}>
+                    {new Date(msg.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </span>
                   <button
                     onClick={(e) => { e.stopPropagation(); toggleRead(msg); }}
-                    className="p-1.5 rounded-lg text-xs"
-                    style={{ color: "var(--text-muted)" }}
+                    className="adm-btn adm-btn-icon link"
                     title={msg.read ? "Mark unread" : "Mark read"}
                   >
-                    {msg.read ? <Mail size={14} /> : <MailOpen size={14} />}
+                    {msg.read ? <Mail size={13} /> : <MailOpen size={13} />}
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
-                    className="p-1.5 rounded-lg"
-                    style={{ color: "var(--danger)" }}
+                    className="adm-btn adm-btn-icon del"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={13} />
                   </button>
-                  {expanded === msg.id ? <ChevronUp size={16} style={{ color: "var(--text-muted)" }} /> : <ChevronDown size={16} style={{ color: "var(--text-muted)" }} />}
+                  <div style={{ color: "#44445a", marginLeft: "4px" }}>
+                    {expanded === msg.id ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                  </div>
                 </div>
               </div>
 
-              {/* Expanded content */}
+              {/* Expanded body */}
               {expanded === msg.id && (
-                <div className="px-6 pb-6 pt-0">
-                  <div className="p-4 rounded-xl" style={{ backgroundColor: "var(--bg-secondary)", borderTop: "1px solid var(--border)" }}>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>
-                      {msg.message}
-                    </p>
+                <div style={{ padding: "22px" }}>
+                  <div style={{ marginBottom: "10px" }}>
+                    <span style={{ fontSize: "10px", fontWeight: 700, color: "#44445a", textTransform: "uppercase", letterSpacing: "1.2px" }}>
+                      Subject
+                    </span>
+                    <p style={{ fontSize: "13.5px", color: "#c0c0d0", marginTop: "5px", fontWeight: 600 }}>{msg.subject}</p>
                   </div>
-                  <div className="flex gap-3 mt-4">
+                  <div style={{ marginBottom: "20px" }}>
+                    <span style={{ fontSize: "10px", fontWeight: 700, color: "#44445a", textTransform: "uppercase", letterSpacing: "1.2px" }}>
+                      Message
+                    </span>
+                    <div style={{
+                      marginTop: "8px", padding: "16px 18px",
+                      background: "#141420", borderRadius: "9px",
+                      border: "1px solid rgba(255,255,255,0.06)",
+                    }}>
+                      <p style={{ fontSize: "13.5px", color: "#a0a0b8", lineHeight: "1.75", whiteSpace: "pre-wrap", margin: 0 }}>
+                        {msg.message}
+                      </p>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: "10px" }}>
                     <a
-                      href={`mailto:${msg.email}?subject=Re: ${msg.subject}`}
-                      className="px-4 py-2 rounded-xl text-sm font-medium text-white"
-                      style={{ backgroundColor: "var(--accent)" }}
+                      href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject)}`}
+                      className="adm-btn adm-btn-primary adm-btn-sm"
                     >
-                      Reply via Email
+                      <ExternalLink size={12} /> Reply via Email
                     </a>
+                    <button
+                      onClick={() => handleDelete(msg.id)}
+                      className="adm-btn adm-btn-danger adm-btn-sm"
+                    >
+                      <Trash2 size={12} /> Delete
+                    </button>
                   </div>
                 </div>
               )}
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

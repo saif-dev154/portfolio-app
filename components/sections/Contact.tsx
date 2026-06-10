@@ -3,13 +3,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send, ArrowRight } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
+import Swal from "sweetalert2";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import type { Profile, ContactFormData } from "@/types";
 
 export default function Contact({ profile }: { profile: Profile }) {
   const [form, setForm] = useState<ContactFormData>({ name: "", email: "", subject: "", message: "" });
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(p => ({ ...p, [e.target.name]: e.target.value }));
@@ -17,21 +17,47 @@ export default function Contact({ profile }: { profile: Profile }) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true); setToast(null);
+    setLoading(true);
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       if (res.ok) {
-        setToast({ type: "success", msg: "Message sent! I'll get back to you soon." });
         setForm({ name: "", email: "", subject: "", message: "" });
+        await Swal.fire({
+          title: "Message Sent!",
+          text: "Thank you for reaching out. I'll get back to you as soon as possible.",
+          icon: "success",
+          background: "#141414",
+          color: "#ffffff",
+          iconColor: "#22c55e",
+          confirmButtonText: "Awesome!",
+          confirmButtonColor: "#1f5faa",
+        });
       } else {
         const d = await res.json();
-        setToast({ type: "error", msg: d.error || "Something went wrong." });
+        await Swal.fire({
+          title: "Oops!",
+          text: d.error || "Something went wrong. Please try again.",
+          icon: "error",
+          background: "#141414",
+          color: "#ffffff",
+          iconColor: "#ef4444",
+          confirmButtonText: "Try Again",
+          confirmButtonColor: "#1f5faa",
+        });
       }
     } catch {
-      setToast({ type: "error", msg: "Network error. Please try again." });
+      await Swal.fire({
+        title: "Network Error",
+        text: "Could not send your message. Please check your connection and try again.",
+        icon: "error",
+        background: "#141414",
+        color: "#ffffff",
+        iconColor: "#ef4444",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#1f5faa",
+      });
     } finally {
       setLoading(false);
-      setTimeout(() => setToast(null), 5000);
     }
   };
 
@@ -44,22 +70,6 @@ export default function Contact({ profile }: { profile: Profile }) {
 
   return (
     <section id="contact" style={{ background: "#0B0D0E", position: "relative", overflow: "hidden" }}>
-
-      {/* Toast */}
-      {toast && (
-        <motion.div
-          initial={{ opacity: 0, x: 100 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 100 }}
-          className="fixed top-24 right-6 z-50 px-6 py-4 text-sm font-semibold shadow-2xl"
-          style={{
-            backgroundColor: toast.type === "success" ? "rgba(34,197,94,0.12)" : "rgba(239,68,68,0.12)",
-            border: `1px solid ${toast.type === "success" ? "rgba(34,197,94,0.4)" : "rgba(239,68,68,0.4)"}`,
-            color: toast.type === "success" ? "#22c55e" : "#ef4444",
-            borderRadius: "8px",
-          }}
-        >
-          {toast.msg}
-        </motion.div>
-      )}
 
       {/* Background orb */}
       <div style={{
