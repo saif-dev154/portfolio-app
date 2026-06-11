@@ -56,6 +56,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   const project = parseProject(raw as Parameters<typeof parseProject>[0]);
   const catColor = CAT_COLORS[project.category] || "#1f5faa";
+  const validImage = project.image?.startsWith("http") ? project.image : null;
 
   return (
     <>
@@ -66,8 +67,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         {/* ── Hero banner ── */}
         <div style={{ position: "relative", height: "380px", overflow: "hidden" }}>
-          {project.image ? (
-            <img src={project.image} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.55)" }} />
+          {validImage ? (
+            <img src={validImage} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.55)" }} />
           ) : (
             <div style={{ width: "100%", height: "100%", background: FALLBACK_GRADIENTS[0] }} />
           )}
@@ -110,8 +111,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               </p>
 
               {/* ── Images with lightbox ── */}
-              {(project.image || project.images.length > 0) ? (
-                <ImageLightbox mainImage={project.image} images={project.images} title={project.title} />
+              {(validImage || project.images.length > 0) ? (
+                <ImageLightbox mainImage={validImage} images={project.images} title={project.title} />
               ) : (
                 <div style={{ borderRadius: "12px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.07)", background: FALLBACK_GRADIENTS[0], aspectRatio: "16/8", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px" }}>
                   <Monitor size={40} color="rgba(255,255,255,0.12)" />
