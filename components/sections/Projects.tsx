@@ -88,31 +88,17 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     >
       {/* Image */}
       <div style={{ position: "relative", height: "200px", overflow: "hidden" }}>
-        {project.image ? (
-          <img
-            src={project.image}
-            alt={project.title}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            onError={e => {
-              const img = e.currentTarget;
-              img.style.display = "none";
-              const fallback = img.nextElementSibling as HTMLElement;
-              if (fallback) fallback.style.display = "flex";
-            }}
-          />
-        ) : null}
-        <div style={{
-          width: "100%", height: "100%",
-          background: FALLBACK_GRADIENTS[index % 4],
-          display: project.image ? "none" : "flex",
-          flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "10px", padding: "20px",
-        }}>
-          <div style={{ fontSize: "clamp(20px,3vw,32px)", fontWeight: 700, color: "rgba(255,255,255,0.12)", fontFamily: "var(--font-oswald,'Oswald',sans-serif)", textTransform: "uppercase", letterSpacing: "3px", textAlign: "center", lineHeight: 1.2 }}>
-            {project.title}
+        {project.image?.startsWith("http") ? (
+          <img src={project.image} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <div style={{ width: "100%", height: "100%", background: FALLBACK_GRADIENTS[index % 4], display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "10px", padding: "20px" }}>
+            <div style={{ fontSize: "clamp(20px,3vw,32px)", fontWeight: 700, color: "rgba(255,255,255,0.12)", fontFamily: "var(--font-oswald,'Oswald',sans-serif)", textTransform: "uppercase", letterSpacing: "3px", textAlign: "center", lineHeight: 1.2 }}>
+              {project.title}
+            </div>
+            <div style={{ width: "32px", height: "1px", background: "rgba(255,255,255,0.15)" }} />
+            <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.18)", letterSpacing: "3px", textTransform: "uppercase" }}>{project.category}</span>
           </div>
-          <div style={{ width: "32px", height: "1px", background: "rgba(255,255,255,0.15)" }} />
-          <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.18)", letterSpacing: "3px", textTransform: "uppercase" }}>{project.category}</span>
-        </div>
+        )}
         <div style={{ position: "absolute", bottom: 0, left: 0 }}>
           <span style={{ color: "#fff", background: CAT_COLORS[project.category] || "#1f5faa", padding: "6px 18px", textTransform: "uppercase", fontSize: "12px", fontWeight: 600, display: "inline-block" }}>
             {project.category}

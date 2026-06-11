@@ -101,7 +101,7 @@ export default function AllProjectsGrid({ projects }: { projects: Project[] }) {
           >
             {/* Image */}
             <div style={{ position: "relative", height: "190px", overflow: "hidden" }}>
-              {project.image ? (
+              {project.image?.startsWith("http") ? (
                 <img src={project.image} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               ) : (
                 <div style={{ width: "100%", height: "100%", background: FALLBACK_GRADIENTS[i % 4], display: "flex", alignItems: "center", justifyContent: "center" }}>
